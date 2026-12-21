@@ -176,6 +176,31 @@ Maintainers; 10 developers testing on their repos
 
 Market context for assistive technology (prices, market sizes, WHO access figures) is in the hub: [market-context.md](https://github.com/tarun-km/opensource-arena/blob/main/research/market-context.md).
 
+## First slice (v0.1): try it
+
+Three ESLint rules in `src/rules/` that fail the build on bad ARIA in JSX. Node 18.18+ and ESLint 9.
+
+```bash
+npm install
+npm test
+```
+
+Use the preset in an ESLint flat config (`eslint.config.js`):
+
+```js
+const a11y = require('eslint-plugin-a11y-devtools');
+module.exports = [a11y.configs.recommended];
+```
+
+| Rule | Catches | Example |
+|---|---|---|
+| `a11y-devtools/valid-role` | Unknown or abstract ARIA roles | `role="widget"`, `role="buton"` (suggests `button`) |
+| `a11y-devtools/valid-aria-attribute` | Unknown `aria-*` attributes, usually typos | `aria-labell` (suggests `aria-label`) |
+| `a11y-devtools/no-redundant-role` | A role that repeats the element's own role; auto-fixable | `<button role="button">` |
+
+The fixtures in `tests/fixtures/` show a clean file (`good.jsx`) and a file with five errors (`bad.jsx`).
+Not in this slice yet: upstream PRs, the CI example and GitHub Action, starter templates, Indic-language checks.
+
 ## Contributing
 
 Everyone is welcome: fork this repo, create your own branch, and send a pull request. I am open to changes to anything here, including the scope and the design, as long as it serves the people this is for. If you live with the disability this project serves, your feedback matters most. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).

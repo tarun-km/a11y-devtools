@@ -1,0 +1,30 @@
+{
+  "name": "eslint-plugin-a11y-devtools",
+  "version": "0.1.0",
+  "description": "ESLint rules that fail the build on invalid or redundant ARIA in JSX, including ARIA written by AI code assistants.",
+  "license": "MIT",
+  "private": true,
+  "main": "src/index.js",
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=18.18"
+  },
+  "keywords": [
+    "eslint",
+    "eslint-plugin",
+    "aria",
+    "accessibility",
+    "a11y"
+  ],
+  "scripts": {
+    "test": "node --test tests/rules.test.js tests/fixtures.test.js"
+  },
+  "peerDependencies": {
+    "eslint": ">=9"
+  },
+  "devDependencies": {
+    "eslint": "^9.17.0"
+  }
+}
