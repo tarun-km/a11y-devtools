@@ -2,45 +2,26 @@
 
 const { findAttribute, intrinsicName, staticValue } = require('../lib/jsx');
 const { implicitRole } = require('../lib/implicit-roles');
+const { defineRule } = require('../lib/rule');
 
-/** @type {import('eslint').Rule.RuleModule} */
-module.exports = {
-  meta: {
-    type: 'suggestion',
-    docs: {
-      description: 'Disallow role attributes that repeat the element\'s implicit role',
-    },
-    fixable: 'code',
-    schema: [],
-    messages: {
-      redundantRole:
-        '<{{element}} role="{{role}}"> repeats the role the element already has. Remove the role attribute; use the native element instead of ARIA.',
-    },
-  },
-  create(context) {
-    return {
-      JSXOpeningElement(node) {
-        const element = intrinsicName(node);
-        if (!element) return;
-
-        const roleAttr = findAttribute(node, 'role');
-        if (!roleAttr) return;
-        const value = staticValue(roleAttr);
-        if (value === null) return;
-
-        const implicit = implicitRole(element, node);
-        if (!implicit) return;
-
-        const tokens = value.trim().split(/\s+/).filter(Boolean);
-        if (tokens.length !== 1 || tokens[0] !== implicit) return;
-
-        context.report({
-          node: roleAttr,
-          messageId: 'redundantRole',
-          data: { element, role: value },
-          fix: (fixer) => fixer.remove(roleAttr),
-        });
+module.exports = defineRule('no-redundant-role', (context) => ({
+  JSXOpeningElement(node) {
+    const element = intrinsicName(node);
+    const attr = findAttribute(node, 'role');
+    if (!element || !attr) return;
+    const role = staticValue(attr);
+    if (role === null || role !== implicitRole(element, node)) return;
+    context.report({
+      node: attr,
+      messageId: 'redundantRole',
+      data: { element, role },
+      fix(fixer) {
+        // Take the space before the attribute too, so no double space is left behind.
+        const { text } = context.sourceCode;
+        let start = attr.range[0];
+        while (/\s/.test(text[start - 1])) start -= 1;
+        return fixer.removeRange([start, attr.range[1]]);
       },
-    };
+    });
   },
-};
+}));

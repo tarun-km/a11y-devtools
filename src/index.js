@@ -1,32 +1,24 @@
 'use strict';
 
-// eslint-plugin-a11y-devtools: ARIA rules that fail the build on invalid or redundant ARIA.
-// Usage (flat config):
-//   const a11y = require('eslint-plugin-a11y-devtools');
-//   module.exports = [ a11y.configs.recommended ];
+const rules = require('./rules');
+const catalog = require('./catalog');
+const { name, version } = require('../package.json');
 
-const validRole = require('./rules/valid-role');
-const validAriaAttribute = require('./rules/valid-aria-attribute');
-const noRedundantRole = require('./rules/no-redundant-role');
+const plugin = { meta: { name, version }, rules, configs: {} };
 
-const plugin = {
-  meta: { name: 'eslint-plugin-a11y-devtools', version: '0.1.0' },
-  rules: {
-    'valid-role': validRole,
-    'valid-aria-attribute': validAriaAttribute,
-    'no-redundant-role': noRedundantRole,
-  },
-};
-
-plugin.configs = {
-  recommended: {
+function preset(id, entries) {
+  return {
+    name: `a11y-devtools/${id}`,
+    // ESLint 9 only looks at .js files unless a config names others, so .jsx and .tsx are listed.
+    files: ['**/*.{js,jsx,ts,tsx,mjs,cjs}'],
+    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
     plugins: { 'a11y-devtools': plugin },
-    rules: {
-      'a11y-devtools/valid-role': 'error',
-      'a11y-devtools/valid-aria-attribute': 'error',
-      'a11y-devtools/no-redundant-role': 'error',
-    },
-  },
-};
+    rules: Object.fromEntries(entries.map((entry) => [`a11y-devtools/${entry.id}`, entry.severity])),
+  };
+}
+
+// recommended: every rule. gaps: only what jsx-a11y and Biome do not report by default.
+plugin.configs.recommended = preset('recommended', catalog);
+plugin.configs.gaps = preset('gaps', catalog.filter((entry) => entry.gap));
 
 module.exports = plugin;
