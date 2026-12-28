@@ -176,30 +176,66 @@ Maintainers; 10 developers testing on their repos
 
 Market context for assistive technology (prices, market sizes, WHO access figures) is in the hub: [market-context.md](https://github.com/tarun-km/opensource-arena/blob/main/research/market-context.md).
 
-## First slice (v0.1): try it
+## Run the MVP
 
-Three ESLint rules in `src/rules/` that fail the build on bad ARIA in JSX. Node 18.18+ and ESLint 9.
+Needs Node 18.18 or later. The page itself needs only a browser.
+
+**See it now, with no install:** open `playground/index.html` in a browser. It starts with a sample AI chat window that has
+seven problems. It works offline, and your code is never sent or saved.
+
+| Check code | Rules |
+|---|---|
+| ![Check code screen: a JSX editor beside a list of errors, each with its line, fix and who it affects](docs/screenshots/check.png) | ![Rules screen: cards showing a problem and a better version for each rule](docs/screenshots/rules.png) |
+| **Set up** | **Dark mode** |
+| ![Set up screen: three steps to add the plugin to a project](docs/screenshots/setup.png) | ![Check code screen in dark mode](docs/screenshots/check-dark.png) |
+
+[Phone with large text](docs/screenshots/check-mobile-large.png)
+
+**Work on it:**
 
 ```bash
 npm install
 npm test
+npm run build
 ```
 
-Use the preset in an ESLint flat config (`eslint.config.js`):
+`npm run build` is needed after changing `src/` or `playground/src/`. It rebuilds the page and [docs/rules.md](docs/rules.md).
+
+**Use it in your project:**
+
+```bash
+npm install --save-dev eslint@9 github:tarun-km/a11y-devtools#mvp-v1
+```
 
 ```js
+// eslint.config.js
 const a11y = require('eslint-plugin-a11y-devtools');
 module.exports = [a11y.configs.recommended];
 ```
 
-| Rule | Catches | Example |
-|---|---|---|
-| `a11y-devtools/valid-role` | Unknown or abstract ARIA roles | `role="widget"`, `role="buton"` (suggests `button`) |
-| `a11y-devtools/valid-aria-attribute` | Unknown `aria-*` attributes, usually typos | `aria-labell` (suggests `aria-label`) |
-| `a11y-devtools/no-redundant-role` | A role that repeats the element's own role; auto-fixable | `<button role="button">` |
+Then run `npx eslint .`. Errors make it fail, so it stops a CI build.
 
-The fixtures in `tests/fixtures/` show a clean file (`good.jsx`) and a file with five errors (`bad.jsx`).
-Not in this slice yet: upstream PRs, the CI example and GitHub Action, starter templates, Indic-language checks.
+- **Already using jsx-a11y or Biome?** Use `a11y.configs.gaps`. It adds only the six rules they do not cover by default.
+- **TypeScript?** Also set `typescript-eslint` as the parser, as you would for any ESLint rule.
+- **Whole site in one Indian language?** Set it once: `'a11y-devtools/indic-lang': ['warn', { pageLang: 'hi' }]`.
+
+Examples to copy: [starter project](examples/starter), [GitHub Actions workflow](examples/ci/github-actions.yml),
+[chat window that announces replies](examples/accessible-chat.jsx).
+
+### What works, what is mock, what is not built
+
+| | |
+|---|---|
+| **Works** | 13 rules in ESLint and in the playground, automatic fix for redundant roles, two presets, JSX and (through `typescript-eslint`) TSX |
+| **Mock** | The four samples in the playground are invented components, not real products |
+| **Draft** | The chat example has not been tried with a screen reader. The Hindi sample text has not been checked by a Hindi reviewer |
+| **Not built** | Ready-made GitHub Action, npm release, upstream pull requests, translated interface, TypeScript in the playground, session-timeout and CAPTCHA checks, flash analysis, legacy font conversion |
+
+**Not tested with disabled users, or with real developers.** The goal of under 10 percent false positives on 20 sites has
+not been measured. Source checks find only some problems, so test with a keyboard and a screen reader too.
+
+Why it is built this way: [problem](docs/mvp/01-problem.md), [existing tools](docs/mvp/02-landscape.md),
+[solution](docs/mvp/03-solution.md).
 
 ## Contributing
 
